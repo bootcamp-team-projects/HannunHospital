@@ -1,0 +1,1 @@
+module.exports=(req,res)=>res.status(200).json({available:false,status:'not_validated',reason:'Existing diagnostic model artifact and training/validation data were not available. No diagnosis or disease probabilities are produced.',supportedModel:'Facility search retrieval only'})
