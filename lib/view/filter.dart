@@ -12,7 +12,7 @@ class Filter extends StatefulWidget {
 class _FilterState extends State<Filter> {
   String filter = "전체보기"; //
 
-  final api = DiseaseApi('http://10.0.2.2:8000');
+  final api = DiseaseApi(DiseaseApi.configuredBaseUrl);
   bool loading = false;
   List<Map<String, dynamic>> lastResult = [];
 
@@ -75,6 +75,7 @@ class _FilterState extends State<Filter> {
         items: menuItems,
         onChanged: (v) {
           setState(() {
+            if (loading) return;
             filter = v;
             selected.clear();
             lastResult = [];
@@ -103,7 +104,7 @@ class _FilterState extends State<Filter> {
                   final isSelected = selected.contains(key);
 
                   return InkWell(
-                    onTap: () {
+                    onTap: loading ? null : () {
                       setState(() {
                         if (isSelected) {
                           selected.remove(key);
@@ -224,7 +225,7 @@ class _FilterState extends State<Filter> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text("예측 실패: $e")));
+      ).showSnackBar(SnackBar(content: Text("예측 서비스에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.")));
     } finally {
       if (mounted) setState(() => loading = false);
     }
@@ -244,13 +245,14 @@ class _FilterState extends State<Filter> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text(
-                  "예측 결과 Top3",
+                  "참고용 모델 결과 (진단 아님)",
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
                 const SizedBox(height: 12),
+                const Text("모델 점수는 질병 확률이 아닙니다. 의료진의 진단을 대신하지 않습니다."),
                 ...items.map((m) {
                   final disease = (m["disease"] ?? "")
                       .toString();
@@ -267,7 +269,7 @@ class _FilterState extends State<Filter> {
 
                   return ListTile(
                     title: Text(
-                      "$disease  (${(prob * 100).toStringAsFixed(1)}%)",
+                      "$disease  (모델 점수 ${(prob * 100).toStringAsFixed(1)}/100)",
                       style: const TextStyle(
                         fontWeight: FontWeight.w800,
                       ),
