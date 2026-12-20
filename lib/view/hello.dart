@@ -5,6 +5,7 @@ import 'package:mytownmysymptom/view/hospital_detail.dart';
 import 'package:mytownmysymptom/view/map.dart';
 import 'package:mytownmysymptom/view/preview.dart';
 import 'package:mytownmysymptom/view/stroke2.dart';
+import 'visit_notes.dart';
 import '../widgets/action_tile.dart';
 import '../widgets/input_pill.dart';
 
@@ -21,7 +22,8 @@ class Hello extends StatelessWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
-            child: Padding(
+            child: SingleChildScrollView(
+              child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -92,8 +94,7 @@ class Hello extends StatelessWidget {
 
                   SizedBox(height: 86),
 
-                  Expanded(
-                    child: Align(
+                  Align(
                       alignment: Alignment.topCenter,
                       child: Wrap(
                         spacing: 18,
@@ -179,14 +180,18 @@ class Hello extends StatelessWidget {
                             },
                           ),
 
+                          ActionTile(
+                            label: '진료 메모',
+                            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const VisitNotesScreen())),
+                          ),
                         ],
                       ),
-                    ),
                   ),
 
                   SizedBox(height: w < 360 ? 6 : 12),
                 ],
               ),
+            ),
             ),
           ),
         ),

@@ -2,7 +2,8 @@ from fastapi import APIRouter
 # from database.database import Dbconn
 from pydantic import BaseModel
 import pandas as pd
-import joblib 
+import joblib
+from pathlib import Path
 import pandas as pd
 from sklearn import svm, metrics
 from sklearn.ensemble import RandomForestClassifier
@@ -10,7 +11,7 @@ from sklearn.ensemble import RandomForestClassifier
 
 router = APIRouter()
 	# 임신횟수	혈당	혈압	인슐린	BMI	가족력지표	나이	당뇨
-rf = joblib.load('./ml_h5/stroke.h5')
+rf = joblib.load(Path(__file__).resolve().parents[1] / 'ml_h5' / 'stroke.h5')
 class StrokeModel(BaseModel):
   age: str        # 혈당
   sex: str        # 혈압
@@ -26,8 +27,6 @@ class StrokeModel(BaseModel):
 #data: Diabetes
 @router.post('/result')
 async def read_item(data:StrokeModel):
-  print('------------------')
-  print(data)
   # 계산해서 결과치 반환
   #['sex', 'age', 'hypertension', 'heart_disease', 'ever_married',
   #     'work_type', 'Residence_type', 'avg_glucose_level', 'bmi',
@@ -58,5 +57,4 @@ async def read_item(data:StrokeModel):
     #   'smoking_status':[1]
     # }
   )
-  print(f"추천하는 포지션은 {rf.predict(df2).item()} 입니다.")
   return {'result':rf.predict(df2).item()}
