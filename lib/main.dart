@@ -1,18 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:mytownmysymptom/config.dart';
-import 'package:mytownmysymptom/view/home.dart';
-import 'package:path/path.dart';
-import 'package:sqflite/sqflite.dart';
-
-Future<void> deleteLocalDbOnStart() async {
-  final dbPath = await getDatabasesPath();
-  final path = join(dbPath, rDBName);
-
-  await deleteDatabase(path);
-}
+import 'package:mytownmysymptom/view/symptom.dart' show SymptomScreen;
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
-  await deleteLocalDbOnStart();
 
   runApp(const MyApp());
 }
@@ -23,11 +12,11 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: '한눈 건강 기록',
       theme: ThemeData(
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: .fromSeed(seedColor: const Color(0xFF4B64C6)),
       ),
-      home: Home(),
+      home: const SymptomScreen(),
     );
   }
 }

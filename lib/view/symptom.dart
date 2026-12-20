@@ -40,10 +40,21 @@ class _SymptomScreenState extends State<SymptomScreen> {
     "기침",
     "가래",
     "침삼킬때\n가려움",
+    "통증",
     "기타",
   ];
 
-  final Set<String> selected = {"미열", "오한"};
+  final Set<String> selected = {};
+  List<String> get displayedSymptoms {
+    final groups = <String, Set<String>>{
+      "발열 / 감염 관련": {"고열", "미열", "오한"},
+      "호흡기 관련": {"지속적재채기", "기침", "가래", "침삼킬때가려움"},
+      "피부 관련": {"가려움", "피부발진"},
+      "통증 관련": {"통증", "기타"},
+    };
+    return filter == "전체보기" ? symptoms : symptoms.where((s) =>
+      groups[filter]?.contains(s.replaceAll("\n", "")) ?? false).toList();
+  }
 
   static const Color primaryBlue = Color(0xFF2F7DFF);
   static const Color skyText = Color(0xFF5DB6FF);
@@ -74,9 +85,9 @@ class _SymptomScreenState extends State<SymptomScreen> {
                       mainAxisSpacing: 12,
                       childAspectRatio: 2.25,
                     ),
-                itemCount: symptoms.length,
+                itemCount: displayedSymptoms.length,
                 itemBuilder: (context, i) {
-                  final label = symptoms[i];
+                  final label = displayedSymptoms[i];
                   final key = label.replaceAll("\n", "");
                   final isSelected = selected.contains(key);
 
@@ -135,7 +146,17 @@ class _SymptomScreenState extends State<SymptomScreen> {
               width: double.infinity,
               height: 44,
               child: ElevatedButton(
-                onPressed: selected.isEmpty ? null : () {},
+                onPressed: selected.isEmpty ? null : () {
+                  final labels = selected.toList()..sort();
+                  showDialog<void>(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      title: const Text("상담 참고 기록"),
+                      content: Text("선택 증상: ${labels.join(', ')}\n\n이 기록은 의료 진단을 대체하지 않습니다."),
+                      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text("확인"))],
+                    ),
+                  );
+                },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: primaryBlue,
                   disabledBackgroundColor:
@@ -148,7 +169,7 @@ class _SymptomScreenState extends State<SymptomScreen> {
                   ),
                 ),
                 child: Text(
-                  "증상확인하기",
+                  "상담 기록 확인",
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                   ),
