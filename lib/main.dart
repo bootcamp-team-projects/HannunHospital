@@ -1,19 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:mytownmysymptom/config.dart';
 import 'package:mytownmysymptom/view/home.dart';
-import 'package:path/path.dart';
-import 'package:sqflite/sqflite.dart';
 
-Future<void> deleteLocalDbOnStart() async {
-  final dbPath = await getDatabasesPath();
-  final path = join(dbPath, rDBName);
-
-  await deleteDatabase(path);
-}
-void main() async{
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await deleteLocalDbOnStart();
-
+  // Never delete a local database during normal application startup.
   runApp(const MyApp());
 }
 
@@ -23,7 +13,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: '한눈 건강관리',
       theme: ThemeData(
         colorScheme: .fromSeed(seedColor: Colors.deepPurple),
       ),
