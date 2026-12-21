@@ -40,10 +40,18 @@ class _SymptomScreenState extends State<SymptomScreen> {
     "기침",
     "가래",
     "침삼킬때\n가려움",
+    "두통",
+    "복통",
     "기타",
   ];
 
-  final Set<String> selected = {"미열", "오한"};
+  final Set<String> selected = {};
+  static const groups = <String, Set<String>>{
+    '발열 / 감염 관련': {'고열', '미열', '오한'},
+    '호흡기 관련': {'지속적재채기', '기침', '가래', '침삼킬때가려움'},
+    '피부 관련': {'가려움', '피부발진'},
+    '통증 관련': {'두통', '복통'},
+  };
 
   static const Color primaryBlue = Color(0xFF2F7DFF);
   static const Color skyText = Color(0xFF5DB6FF);
@@ -52,6 +60,9 @@ class _SymptomScreenState extends State<SymptomScreen> {
   @override
   Widget build(BuildContext context) {
     final borderGray = Colors.grey.shade300;
+    final visible = filter == '전체보기' ? symptoms : symptoms.where(
+      (s) => groups[filter]?.contains(s.replaceAll("\n", "")) ?? false,
+    ).toList();
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -74,9 +85,9 @@ class _SymptomScreenState extends State<SymptomScreen> {
                       mainAxisSpacing: 12,
                       childAspectRatio: 2.25,
                     ),
-                itemCount: symptoms.length,
+                itemCount: visible.length,
                 itemBuilder: (context, i) {
-                  final label = symptoms[i];
+                  final label = visible[i];
                   final key = label.replaceAll("\n", "");
                   final isSelected = selected.contains(key);
 
@@ -135,7 +146,7 @@ class _SymptomScreenState extends State<SymptomScreen> {
               width: double.infinity,
               height: 44,
               child: ElevatedButton(
-                onPressed: selected.isEmpty ? null : () {},
+                onPressed: selected.isEmpty ? null : _confirmSelection,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: primaryBlue,
                   disabledBackgroundColor:
@@ -148,7 +159,7 @@ class _SymptomScreenState extends State<SymptomScreen> {
                   ),
                 ),
                 child: Text(
-                  "증상확인하기",
+                  "선택한 증상 확인",
                   style: TextStyle(
                     fontWeight: FontWeight.w800,
                   ),
@@ -161,20 +172,41 @@ class _SymptomScreenState extends State<SymptomScreen> {
     );
   }
 
+  void _confirmSelection() {
+    final items = selected.toList()..sort();
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('선택한 증상'),
+        content: Text('${items.join(", ")}\n\n증상 기록용 화면입니다. 진단이나 질환 예측을 제공하지 않습니다.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('닫기')),
+        ],
+      ),
+    );
+  }
+
   void _openSelectedBottomSheet() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (_) {
-        final items = selected.toList()..sort();
-        return _SelectedBottomSheet(
-          items: items,
-          onRemove: (name) =>
-              setState(() => selected.remove(name)),
-          onClear: () => setState(() => selected.clear()),
-        );
-      },
+      builder: (_) => StatefulBuilder(
+        builder: (context, updateSheet) {
+          final items = selected.toList()..sort();
+          return _SelectedBottomSheet(
+            items: items,
+            onRemove: (name) {
+              setState(() => selected.remove(name));
+              updateSheet(() {});
+            },
+            onClear: () {
+              setState(() => selected.clear());
+              updateSheet(() {});
+            },
+          );
+        },
+      ),
     );
   }
 }
