@@ -4,6 +4,19 @@
 
 > 뇌졸중·질환 예측은 **학습용 모델**의 분류 결과입니다. 진단이 아니며 의료 판단에 쓰면 안 됩니다. 응급 증상이 있으면 119에 연락하세요.
 
+## 기술과 구조
+
+Flutter / Dart, SQLite(`sqflite`), FastAPI
+
+- `lib/main.dart` — 앱 진입점
+- `lib/view/` — 화면 구성
+- `lib/model/` — 데이터 모델
+- `lib/vm/` — 화면 상태 및 로직
+- `lib/db/` — 데이터베이스 관련 코드
+- `lib/service/` — 예측 서버·저장된 병원 연결
+- `lib/config.dart` — 앱 설정
+- `fastapi/` — 뇌졸중 예측 서버
+
 ## 실행
 
 Flutter 3.41에서 자동 빌드합니다.
