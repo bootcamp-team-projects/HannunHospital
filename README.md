@@ -13,12 +13,21 @@ flutter pub get
 flutter run
 ```
 
-예측 서버까지 쓰려면 서버를 켜고 주소를 넣어 실행합니다. 주소를 넣지 않으면 예측 화면에 체험용 버전이라는 안내가 나옵니다.
+뇌졸중 예측까지 쓰려면 터미널을 하나 더 열어 서버를 켭니다.
 
 ```sh
-cd fastapi && pip install -r requirements.txt
-flutter run --dart-define=STROKE_API_URL=http://<서버 주소> --dart-define=DISEASE_API_URL=http://<서버 주소>
+cd fastapi
+pip install -r requirements.txt
+python -m uvicorn api:app --port 8000
 ```
+
+그다음 저장소 첫 폴더에서 주소를 넣어 앱을 실행합니다. `10.0.2.2`는 Android 에뮬레이터에서 내 컴퓨터를 가리키는 주소입니다. 실제 휴대폰에서는 서버를 `--host 0.0.0.0`으로 켜고 컴퓨터의 내부 IP를 넣습니다.
+
+```sh
+flutter run --dart-define=STROKE_API_URL=http://10.0.2.2:8000
+```
+
+주소를 넣지 않으면 체험용 버전이라는 안내가 나옵니다. 질환 예측(`DISEASE_API_URL`) 서버는 이 저장소에 없습니다.
 
 ## 2026-12-26 보완
 
