@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mytownmysymptom/service/saved_hospitals.dart';
 import 'package:mytownmysymptom/theme/app_color.dart';
 import 'package:mytownmysymptom/view/google_map.dart';
 import 'package:mytownmysymptom/view/hospital_detail.dart';
@@ -125,14 +126,14 @@ class Hello extends StatelessWidget {
                             },
                           ),
                          ActionTile(
-                            label: "미리보기",
-                            onTap: () {
+                            label: "병원 찾기",
+                            onTap: () async {
+                              final hospitals = await loadSavedHospitals();
+                              if (!context.mounted) return;
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) {
-                                    return HospitalSearchScreen(hospitals: [],);
-                                  },
+                                  builder: (_) => HospitalSearchScreen(hospitals: hospitals),
                                 ),
                               );
 

@@ -4,9 +4,12 @@ import 'package:flutter_tts/flutter_tts.dart';
 // import 'package:flutter_tts/flutter_tts.dart';
 import 'package:mytownmysymptom/config.dart';
 import 'package:mytownmysymptom/model/hospital.dart';
+import 'package:mytownmysymptom/util/phone.dart';
 
 class HospitalDetail extends StatefulWidget {
-  const HospitalDetail({super.key});
+  final int hospitalId;
+
+  const HospitalDetail({super.key, this.hospitalId = 5});
 
   @override
   State<HospitalDetail> createState() => _HospitalDetailState();
@@ -16,9 +19,9 @@ class _HospitalDetailState extends State<HospitalDetail> {
   late FlutterTts flutterTts;
   TtsState ttsState = TtsState.stopped;
 
-  var hospitalData = [];
-  late Hospital? hospital = null; 
-  late String number = '';
+  Hospital? hospital;
+  String number = '';
+  bool failed = false;
   List<String> hType = [
     '치과병원',
     '병원',
@@ -91,22 +94,31 @@ class _HospitalDetailState extends State<HospitalDetail> {
   }
 
   Future<void> getData() async {
-    try{
-      hospitalData = await hospitalHandler.queryK({"id":5});
-      if(hospitalData.length>0) hospital = hospitalData[0];
-      number = hospital!.phone.split('.')[0];
-      setState(() {});
-    }catch(err){
-      print(err);
+    try {
+      final rows = await hospitalHandler.queryK({"id": widget.hospitalId});
+      if (!mounted) return;
+      setState(() {
+        hospital = rows.first;
+        number = formatPhone(rows.first.phone) ?? '';
+      });
+    } catch (err) {
+      debugPrint('병원 정보 조회 실패: $err');
+      if (mounted) setState(() => failed = true);
     }
   }
-
 
   @override
   Widget build(BuildContext context) {
     
     if(hospital == null) {
-      return Scaffold(body:Center(child:CircularProgressIndicator()));
+      return Scaffold(
+        appBar: AppBar(),
+        body: Center(
+          child: failed
+              ? const Text('병원 정보를 불러오지 못했어요. 앱을 다시 열어 주세요.')
+              : const CircularProgressIndicator(),
+        ),
+      );
     }
 
     return Scaffold(
@@ -132,7 +144,9 @@ class _HospitalDetailState extends State<HospitalDetail> {
                 _boxTextMiddle(hospital!.type),
                 SizedBox(height:50),
                 ElevatedButton(
-                  onPressed: () async => await FlutterPhoneDirectCaller.callNumber(number),
+                  onPressed: number.isEmpty
+                      ? null
+                      : () async => await FlutterPhoneDirectCaller.callNumber(number),
                   style: ElevatedButton.styleFrom(
 
                     // BUTTON COLOR
@@ -157,7 +171,7 @@ class _HospitalDetailState extends State<HospitalDetail> {
     return Column(
       children: [
         _boxTextHeaderRow('병원명',hospital!.name),
-        _boxTextHeaderRow('전화번호', number),
+        _boxTextHeaderRow('전화번호', number.isEmpty ? '번호 정보 없음' : number),
         _boxTextHeaderRow('주소', hospital!.address),
       ],
     );
