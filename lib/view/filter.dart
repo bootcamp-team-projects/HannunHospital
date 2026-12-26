@@ -12,7 +12,7 @@ class Filter extends StatefulWidget {
 class _FilterState extends State<Filter> {
   String filter = "전체보기";
 
-  final api = DiseaseApi('http://10.0.2.2:8000');
+  final api = DiseaseApi(DiseaseApi.configuredBaseUrl);
   bool loading = false;
   List<Map<String, dynamic>> lastResult = [];
 
@@ -224,7 +224,7 @@ class _FilterState extends State<Filter> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text("예측 실패: $e")));
+      ).showSnackBar(SnackBar(content: Text(DiseaseApi.failureMessage)));
     } finally {
       if (mounted) setState(() => loading = false);
     }

@@ -1,5 +1,5 @@
 name: mytownmysymptom
-description: "A new Flutter project."
+description: "증상과 병원 정보를 한눈에 보는 팀 프로젝트 앱"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -67,6 +67,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  sqflite_common_ffi: ^2.3.6 # 테스트에서 실제 SQLite 사용
 
 flutter_launcher_icons:
   android: true

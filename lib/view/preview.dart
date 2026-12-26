@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 // 네 Hospital 모델 import
 // 경로는 프로젝트 구조에 맞게 수정
@@ -193,6 +194,8 @@ class _HospitalSearchScreenState extends State<HospitalSearchScreen> {
               ),
             ),
             const SizedBox(height: 14),
+            if (filteredHospitals.isEmpty)
+              const Padding(padding: EdgeInsets.all(16), child: Text('찾는 병원이 없어요.')),
             Expanded(
               child: ListView.separated(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -295,7 +298,7 @@ class HospitalDetailScreen extends StatelessWidget {
                   const SizedBox(height: 14),
                   _InfoRow(
                     label: '영업시간',
-                    value: '$openTime ~ $closeTime',
+                    value: hospital.openingHour == null ? '정보 없음' : '$openTime ~ $closeTime',
                   ),
                   const SizedBox(height: 14),
                   _InfoRow(label: '주소', value: hospital.address),
@@ -304,8 +307,9 @@ class HospitalDetailScreen extends StatelessWidget {
                   const SizedBox(height: 14),
                   _InfoRow(
                     label: '응급실',
-                    value:
-                        '${hospital.generalEmergencyAvailable ?? 0} / ${hospital.generalEmergencyTotal ?? 0}',
+                    value: hospital.generalEmergencyTotal == null
+                        ? '정보 없음'
+                        : '${hospital.generalEmergencyAvailable ?? 0} / ${hospital.generalEmergencyTotal}',
                   ),
                 ],
               ),
@@ -317,9 +321,10 @@ class HospitalDetailScreen extends StatelessWidget {
                 width: double.infinity,
                 height: 46,
                 child: ElevatedButton(
-                  onPressed: () {
-                    // TODO: 전화 연결 기능
-                  },
+                  // 전화 앱에 번호만 채운다. 거는 것은 사용자가 정한다.
+                  onPressed: RegExp(r'^[\d-]+$').hasMatch(hospital.phone)
+                      ? () => launchUrl(Uri(scheme: 'tel', path: hospital.phone))
+                      : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xff4db3ff),
                     foregroundColor: Colors.white,
@@ -671,7 +676,9 @@ class _HospitalListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final emergencyText =
-        '${hospital.generalEmergencyAvailable ?? 0}/${hospital.generalEmergencyTotal ?? 0}';
+        hospital.generalEmergencyTotal == null
+        ? '정보 없음'
+        : '${hospital.generalEmergencyAvailable ?? 0}/${hospital.generalEmergencyTotal}';
 
     return InkWell(
       onTap: onTap,

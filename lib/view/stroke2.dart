@@ -1,7 +1,5 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
+import 'package:mytownmysymptom/service/stroke_api.dart';
 
 class StrokePrediction2Screen extends StatefulWidget {
   const StrokePrediction2Screen({super.key});
@@ -82,21 +80,16 @@ class _StrokePrediction2ScreenState extends State<StrokePrediction2Screen> {
       "bmi": bmi.toString(),
       "smoking_status": smokingStatus =="흡연"?"1":"0",
     };
-    Map<String,String> xx = {'Content-Type':'application/json'};
-    final response = await http.post(Uri.parse('http://172.16.250.187:8000/items/result'), headers:xx,  body: jsonEncode(jsonBody));
-    String risk = '낮음';
-
-    final rObj = jsonDecode(response.body);
-
-    if(rObj['result'] == 0  ){
-      setState(() {
-        resultText = '예측 결과: 아직 안전합니다.';
-      });
-    }else{
-            setState(() {
-        resultText = '예측 결과: 위험';
-      });
+    String message;
+    try {
+      message = await requestStrokePrediction(jsonBody);
+    } catch (_) {
+      message = strokeApiUrl.isEmpty
+          ? '예측 서버가 연결되지 않은 체험용 버전이에요.'
+          : '예측 결과를 받지 못했어요. 잠시 뒤 다시 시도해 주세요.';
     }
+    if (!mounted) return;
+    setState(() => resultText = message);
 
     // int score = 0;
     // if (age >= 60) score += 2;
